@@ -183,7 +183,9 @@ settings:
 
 importers:
 
-  .:
+  .: {}
+
+  packages/react-postal:
     dependencies:
       '@takumi-rs/helpers':
         specifier: 2.23.2
