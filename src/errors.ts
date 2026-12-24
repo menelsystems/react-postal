@@ -1,6 +1,19 @@
+/** An address field that must be filled in. */
+export type AddressField = "name" | "line1" | "city" | "state" | "zip";
+
 /** One reason a letter could not be rendered as written. Switch on `code` to handle a specific case. */
 export type LetterProblem =
   | { readonly code: "letter_count"; readonly count: number }
+  | {
+      readonly code: "address_incomplete";
+      readonly address: "from" | "to";
+      readonly missing: readonly AddressField[];
+    }
+  | {
+      readonly code: "address_too_long";
+      readonly address: "from" | "to";
+      readonly lines: readonly string[];
+    }
   | { readonly code: "letterhead_empty" }
   | { readonly code: "unknown_class"; readonly className: string }
   | { readonly code: "unsupported_css"; readonly property: string; readonly value: string }
@@ -19,6 +32,10 @@ const describe = (problem: LetterProblem): string => {
       return problem.count === 0
         ? "There is no <Letter>. Wrap the content in one."
         : `There are ${problem.count} <Letter> elements. Render each letter on its own.`;
+    case "address_incomplete":
+      return `The \`${problem.address}\` address has no ${problem.missing.join(", ")}. Pass the whole address to render().`;
+    case "address_too_long":
+      return `The \`${problem.address}\` address does not fit in the envelope window. Shorten ${problem.lines.map((line) => `"${line}"`).join(" and ")}, or move part of it to another line.`;
     case "letterhead_empty":
       return "<Letterhead> has nothing to print. Give it children, or pass `from` to render().";
     case "unknown_class":

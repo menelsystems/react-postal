@@ -27,6 +27,7 @@ const Window = ({ box, name }: { readonly box: Box; readonly name: string }) => 
       color: "#1d4fb4",
       fontSize: "7pt",
       lineHeight: 1,
+      textAlign: "right",
     }}
   >
     {name}
