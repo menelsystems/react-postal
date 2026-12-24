@@ -30,8 +30,9 @@ export const classes = (own: string, className: string | undefined) =>
   className === undefined ? own : `${own} ${className}`;
 
 /**
- * A US Letter page that flows onto more sheets as needed. The top of the first page stays empty for
- * the addresses that show through a window envelope, unless `render()` gets `addressSpace: false`.
+ * A US Letter page that flows onto more sheets as needed. The `from` and `to` given to `render()`
+ * print at the top of the first page, where they show through a window envelope, and your content
+ * starts below them. With `addressSpace: false` they do not print, and your content starts at the top.
  */
 export const Letter = ({ children, className, style }: LetterProps) => {
   const letter = useLetter("Letter");

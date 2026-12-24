@@ -16,11 +16,24 @@ const PastDueNotice = ({ invoice }: { invoice: string }) => (
 );
 
 const { pdf, pages } = await render(<PastDueNotice invoice="1042" />, {
-  from: { name: "Juniper Water Co." },
+  from: {
+    name: "Juniper Water Co.",
+    line1: "12 Example Road",
+    city: "Springfield",
+    state: "TX",
+    zip: "00000",
+  },
+  to: {
+    name: "Rosa Example",
+    line1: "400 Sample Street",
+    city: "Springfield",
+    state: "TX",
+    zip: "00000",
+  },
 });
 ```
 
-Inside `<Letter>`, use plain HTML and Tailwind classes. `react-postal` does not print the addresses or the stamp. They go on after the PDF is made.
+Inside `<Letter>`, use plain HTML and Tailwind classes. `<Letter>` prints both addresses at the top of page one, where they show through a window envelope. `react-postal` does not print the stamp.
 
 ## Envelopes
 
@@ -28,13 +41,15 @@ Where the addresses are printed decides how page one looks:
 
 | Addresses                       | Page one                         | Option                |
 | ------------------------------- | -------------------------------- | --------------------- |
-| On page one, behind windows     | The top stays empty to hold them | none, the default     |
+| On page one, behind windows     | Both addresses, then your letter | none, the default     |
 | On the outside of the envelope  | Your letter starts at the top    | `addressSpace: false` |
 | On a cover page before page one | Your letter starts at the top    | `addressSpace: false` |
 
 ```tsx
 await render(<PastDueNotice invoice="1042" />, { from, addressSpace: false });
 ```
+
+An address has `name`, `line1`, `city`, `state` and `zip`, and can also have `company` and `line2`. It prints in 10pt Geist, or as small as 8pt when it is long. Characters Geist lacks come from the fonts you add with `<Font>`.
 
 ## Components
 
@@ -58,14 +73,15 @@ await render(<PastDueNotice invoice="1042" />, { from, addressSpace: false });
 
 ## `render(element, options)`
 
-| Option         | What it does                                                           |
-| -------------- | ---------------------------------------------------------------------- |
-| `from`         | The sender. An empty `<Letterhead />` prints `from.name`.              |
-| `addressSpace` | Keeps the top of page one empty for the addresses. Defaults to `true`. |
-| `certified`    | Also keeps the certified mail barcode's part of that space empty.      |
-| `maxPages`     | Fails instead of returning a letter with more pages than this.         |
+| Option         | What it does                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| `from`         | The return address. An empty `<Letterhead />` prints `from.name`.                                            |
+| `to`           | The recipient's address.                                                                                     |
+| `addressSpace` | Set it to `false` to print no addresses and start your letter at the top. `from` and `to` are then optional. |
+| `certified`    | Keeps the space right of the addresses empty for the certified mail barcode.                                 |
+| `maxPages`     | Fails instead of returning a letter with more pages than this.                                               |
 
-A letter that would print wrong throws a `LetterError` instead of returning a PDF. Its `problems` list covers missing images and fonts, misspelled Tailwind classes, CSS that cannot be printed, and characters no font can draw.
+A letter that would print wrong throws a `LetterError` instead of returning a PDF. Its `problems` list covers incomplete addresses, addresses too long for the envelope window, missing images and fonts, misspelled Tailwind classes, CSS that cannot be printed, and characters no font can draw.
 
 It runs in Node.js 22 and later, and in Cloudflare Workers. Rendering takes more CPU time than the free Workers plan allows.
 
@@ -84,7 +100,7 @@ PastDueNotice.PreviewProps = { invoice: "1042" };
 ## Limits
 
 - US Letter is the only paper size.
-- The space for addresses fits common #10 double-window envelopes. 9 x 12 envelopes often have larger windows, so use a cover page for those.
+- The addresses are placed for common #10 double-window envelopes. 9 x 12 envelopes often have larger windows, so use a cover page for those.
 - Content outside the page margins is cut off.
 - CSS support comes from [Takumi](https://takumi.kane.tw/docs/pdf), which covers less than a browser does.
 

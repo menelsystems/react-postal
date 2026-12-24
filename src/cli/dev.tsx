@@ -15,7 +15,22 @@ type DevOptions = {
   readonly port: number;
 };
 
-const previewSender = { name: "Your Company" };
+const previewAddresses = {
+  from: {
+    name: "Your Company",
+    line1: "12 Example Road",
+    city: "Springfield",
+    state: "TX",
+    zip: "00000",
+  },
+  to: {
+    name: "Rosa Example",
+    line1: "400 Sample Street",
+    city: "Springfield",
+    state: "TX",
+    zip: "00000",
+  },
+};
 
 const isIgnored = (path: string) =>
   path.split(sep).some((part) => part === "node_modules" || part.startsWith("."));
@@ -61,7 +76,7 @@ export const startDevServer = async ({ directory, root, port }: DevOptions) => {
 
     return renderWith(
       <Template {...Template.PreviewProps} />,
-      { from: previewSender, ...layout },
+      { ...previewAddresses, ...layout },
       query.get("guides") === "true" ? guides(layout) : undefined,
     );
   };

@@ -1,28 +1,54 @@
 import { fromJsx } from "@takumi-rs/helpers/jsx";
 import { PdfRenderer } from "takumi-pdf";
+import { Fragment } from "react";
 import type { ReactNode } from "react";
+import { addressLines, fitAddress, isolated, missingFields } from "./addresses.tsx";
+import type { Address } from "./addresses.tsx";
 import { isPrintableImage, loadBytes } from "./assets.ts";
 import { classes } from "./components.tsx";
 import { LetterContext } from "./context.ts";
 import type { LetterContextValue } from "./context.ts";
 import { LetterError } from "./errors.ts";
 import type { LetterProblem } from "./errors.ts";
-import { inches, margin, page } from "./page.ts";
+import { addressPlaces, inches, margin, page } from "./page.ts";
 import { compileClasses } from "./tailwind.ts";
 
-/** Options for `render()`. */
-export type RenderOptions = {
-  /** The sender. An empty `<Letterhead />` prints this name. */
-  readonly from?: { readonly name: string };
-  /**
-   * Keeps the top of page one empty for addresses that show through a window envelope. Set it to
-   * `false` when they are printed on the envelope or on a cover page. Defaults to `true`.
-   */
-  readonly addressSpace?: boolean;
-  /** Also keeps the certified mail barcode's part of the address space empty. Defaults to `false`. */
+type LayoutOptions = {
+  /** Keeps the space right of the addresses empty for the certified mail barcode. Defaults to `false`. */
   readonly certified?: boolean;
   /** Throws a `LetterError` if the letter needs more pages than this. */
   readonly maxPages?: number;
+};
+
+/** Options for `render()`. */
+export type RenderOptions = LayoutOptions &
+  (
+    | {
+        /** The return address. An empty `<Letterhead />` prints its name. */
+        readonly from: Address;
+        /** The recipient's address. */
+        readonly to: Address;
+        /**
+         * Prints both addresses at the top of page one, where they show through a window envelope.
+         * Set it to `false` when they are printed on the envelope or on a cover page instead.
+         * Defaults to `true`.
+         */
+        readonly addressSpace?: true;
+      }
+    | {
+        /** Does not print. An empty `<Letterhead />` prints its name. */
+        readonly from?: Pick<Address, "name">;
+        /** Does not print. */
+        readonly to?: Address;
+        /** Prints no addresses, so the letter starts at the top margin. */
+        readonly addressSpace: false;
+      }
+  );
+
+type UncheckedOptions = LayoutOptions & {
+  readonly from?: Partial<Address>;
+  readonly to?: Partial<Address>;
+  readonly addressSpace?: boolean;
 };
 
 /** A letter ready to print. */
@@ -109,11 +135,31 @@ const footerBand = ({ font, pageNumber }: LetterContextValue) =>
     </div>
   );
 
+const fullPageFooter = (addresses: readonly ReactNode[], footer: ReactNode) => (
+  <div
+    style={{
+      ...isolated,
+      position: "relative",
+      width: inches(page.width),
+      height: inches(page.height),
+    }}
+  >
+    <div style={{ ...isolated, position: "absolute", top: bandInset, left: 0 }}>
+      {addresses.map((address, index) => (
+        <Fragment key={index}>{address}</Fragment>
+      ))}
+    </div>
+    <div style={{ ...isolated, position: "absolute", bottom: 0, left: 0, width: "100%" }}>
+      {footer}
+    </div>
+  </div>
+);
+
 const readTree = async (element: ReactNode) => (await fromJsx(element)).node;
 
 export const renderWith = async (
   element: ReactNode,
-  { from, addressSpace = true, certified = false, maxPages }: RenderOptions = {},
+  { from, to, addressSpace = true, certified = false, maxPages }: UncheckedOptions = {},
   overlay?: Overlay,
 ): Promise<RenderedLetter> => {
   const letter: LetterContextValue = {
@@ -130,26 +176,34 @@ export const renderWith = async (
     <LetterContext.Provider value={letter}>{element}</LetterContext.Provider>,
   );
   const footer = footerBand(letter);
-  const bands = {
-    ...(footer === undefined ? {} : { footer: await readTree(footer) }),
-    ...(overlay === undefined
-      ? {}
-      : {
-          header: await readTree(pageBand(overlay.rest)),
-          pages: { first: { header: await readTree(pageBand(overlay.first)) } },
-        }),
-  };
+  const laterFooter = await readTree(fullPageFooter([], footer));
   const problems: LetterProblem[] = [];
 
   if (letter.letters !== 1) problems.push({ code: "letter_count", count: letter.letters });
 
   if (letter.emptyLetterhead) problems.push({ code: "letterhead_empty" });
 
+  const addresses: { side: "from" | "to"; lines: readonly string[] }[] = [];
+
+  if (addressSpace) {
+    for (const [side, address] of [
+      ["from", from],
+      ["to", to],
+    ] as const) {
+      const missing = missingFields(address);
+
+      if (address === undefined || missing.length > 0) {
+        problems.push({ code: "address_incomplete", address: side, missing });
+      } else {
+        addresses.push({ side, lines: addressLines(address) });
+      }
+    }
+  }
+
   const classNames = new Set<string>();
   const dataImages = new Set<string>();
   collect(node, classNames, dataImages);
-
-  if (bands.footer !== undefined) collect(bands.footer, classNames, dataImages);
+  collect(laterFooter, classNames, dataImages);
 
   const tailwind = await compileClasses(classNames, authorCss.join("\n"));
 
@@ -186,6 +240,27 @@ export const renderWith = async (
       }),
     );
 
+    const printedAddresses: ReactNode[] = [];
+
+    for (const { side, lines } of addresses) {
+      const fitted = await fitAddress(lines, addressPlaces[side], async (content) =>
+        renderer.measure(await readTree(content), { css }),
+      );
+
+      if ("content" in fitted) printedAddresses.push(fitted.content);
+      else problems.push({ code: "address_too_long", address: side, lines: fitted.tooLong });
+    }
+
+    const bands = {
+      footer: laterFooter,
+      ...(overlay === undefined ? {} : { header: await readTree(pageBand(overlay.rest)) }),
+      pages: {
+        first: {
+          footer: await readTree(fullPageFooter(printedAddresses, footer)),
+          ...(overlay === undefined ? {} : { header: await readTree(pageBand(overlay.first)) }),
+        },
+      },
+    };
     const needs = await renderer.inspect(node, { ...bands, size: "letter", css });
     const images = await Promise.all([...new Set([...needs.images, ...dataImages])].map(loadImage));
 
@@ -238,10 +313,11 @@ export const renderWith = async (
 };
 
 /**
- * Renders a `<Letter>` to a print-ready PDF. The same letter always gives the same bytes.
+ * Renders a `<Letter>` to a print-ready PDF, with both addresses on page one. The same letter and
+ * options always give the same bytes.
  *
- * @returns The PDF and its page count. Rejects with a `LetterError` listing every image, font,
- * class or CSS property that would not print as written.
+ * @returns The PDF and its page count. Rejects with a `LetterError` listing every address,
+ * image, font, class or CSS property that would not print as written.
  */
-export const render = (element: ReactNode, options?: RenderOptions): Promise<RenderedLetter> =>
+export const render = (element: ReactNode, options: RenderOptions): Promise<RenderedLetter> =>
   renderWith(element, options);

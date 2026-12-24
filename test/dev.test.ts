@@ -50,11 +50,15 @@ const preview = async (query: string) => fetch(`${url}/pdf?letter=notice.tsx&${q
 const previewPdf = async (query: string) =>
   new Uint8Array(await (await preview(query)).arrayBuffer());
 
-const textOf = async (pdf: Uint8Array) => (await readPdf(pdf)).map(({ text }) => text).join("");
+const bodyOf = async (pdf: Uint8Array) =>
+  (await readPdf(pdf))
+    .filter(({ baseline }) => baseline > 3.25)
+    .map(({ text }) => text)
+    .join("");
 
 it("previews letters with their sample props and picks up edits to shared files", async () => {
   expect(await (await fetch(`${url}/letters`)).json()).toEqual(["notice.tsx"]);
-  expect(await textOf(await previewPdf(""))).toBe("Dear Rosa first");
+  expect(await bodyOf(await previewPdf(""))).toBe("Dear Rosa first");
 
   const changes = (await fetch(`${url}/changes`)).body?.getReader();
 
@@ -62,7 +66,7 @@ it("previews letters with their sample props and picks up edits to shared files"
 
   expect(new TextDecoder().decode((await changes?.read())?.value)).toContain("data: changed");
   await changes?.cancel();
-  expect(await textOf(await previewPdf(""))).toBe("Dear Rosa second");
+  expect(await bodyOf(await previewPdf(""))).toBe("Dear Rosa second");
 });
 
 it("draws guides in the margins without moving the letter", async () => {
@@ -72,7 +76,7 @@ it("draws guides in the margins without moving the letter", async () => {
     items.find(({ text }) => text.startsWith("Dear"));
 
   expect(body(await readPdf(guided))).toEqual(body(await readPdf(plain)));
-  expect(await hasInk(plain, 1, [0, 0, 8.5, 0.75])).toBe(false);
+  expect(await hasInk(plain, 1, [0.8, 0.2, 3.7, 0.3])).toBe(false);
   expect(await hasInk(guided, 1, [0.8, 0.2, 3.7, 0.3])).toBe(true);
 });
 
