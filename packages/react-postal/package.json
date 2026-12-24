@@ -13,7 +13,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/menelsystems/standardletter.git",
+    "url": "git+https://github.com/menelsystems/standardletter-sdks.git",
     "directory": "packages/react-postal"
   },
   "bin": {
