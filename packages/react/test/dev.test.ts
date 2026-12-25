@@ -11,7 +11,7 @@ const port = 38_217;
 const url = `http://localhost:${port}`;
 
 const letter = (text: string) => `
-  import { Letter } from "react-postal";
+  import { Letter } from "@standardletter/react";
   import { shared } from "./shared";
   const Notice = ({ name }) => <Letter><p>${text} {name} {shared}</p></Letter>;
   Notice.PreviewProps = { name: "Rosa" };
@@ -83,7 +83,7 @@ it("draws guides in the margins without moving the letter", async () => {
 it("explains what is wrong with a letter instead of showing a PDF", async () => {
   await writeFile(
     join(project, "letters", "notice.tsx"),
-    `import { Letter } from "react-postal";
+    `import { Letter } from "@standardletter/react";
      export default () => <Letter><p className="txt-lg">Dear</p></Letter>;`,
   );
 

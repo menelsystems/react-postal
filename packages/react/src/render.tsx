@@ -111,7 +111,7 @@ const countPages = (pdf: Uint8Array) => {
   )?.[1];
 
   if (count === undefined)
-    throw new Error("react-postal could not count the pages in the PDF it made.");
+    throw new Error("@standardletter/react could not count the pages in the PDF it made.");
 
   return Number(count);
 };

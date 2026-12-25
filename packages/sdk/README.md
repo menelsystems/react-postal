@@ -1,16 +1,16 @@
-# standardletter
+# @standardletter/sdk
 
 Send paper letters from Node.js with the Standard Letter Company API.
 
 > This is an early version, so a minor release can change the API. You need an API key, and signups are not open yet. [Join the list](https://standardlettercompany.com) to hear when they are.
 
 ```sh
-npm install standardletter react-postal react
+npm install @standardletter/sdk @standardletter/react react
 ```
 
 ```tsx
-import { Letter, Letterhead } from "react-postal";
-import { StandardLetter } from "standardletter";
+import { Letter, Letterhead } from "@standardletter/react";
+import { StandardLetter } from "@standardletter/sdk";
 
 const standard = new StandardLetter(process.env.STANDARD_LETTER_API_KEY);
 
@@ -40,7 +40,7 @@ const letter = await standard.letters.send({
 console.log(letter.id, letter.status);
 ```
 
-Letters are written with [`react-postal`](https://www.npmjs.com/package/react-postal). `standardletter` renders the letter on your machine and sends the PDF.
+Letters are written with [`@standardletter/react`](https://www.npmjs.com/package/@standardletter/react). `@standardletter/sdk` renders the letter on your machine and sends the PDF.
 
 A test key goes through every step except printing, mailing and billing.
 
@@ -50,7 +50,7 @@ A test key goes through every step except printing, mailing and billing.
 | ---------------- | ------------------------------------------------------------------------------------------------------------ |
 | `from`           | The return address.                                                                                          |
 | `to`             | The recipient's address.                                                                                     |
-| `react`          | A `<Letter>` from `react-postal`.                                                                            |
+| `react`          | A `<Letter>` from `@standardletter/react`.                                                                   |
 | `mail`           | `first_class` (the default), `certified`, or `certified_no_receipt`.                                         |
 | `color`          | Prints in color.                                                                                             |
 | `doubleSided`    | Prints on both sides of each sheet.                                                                          |
@@ -60,10 +60,10 @@ It returns the letter as the API reports it, with its `id` and `status`.
 
 ## Errors
 
-A letter that would print wrong throws a `LetterError` from `react-postal`, and nothing is sent. When the API does not accept the letter, it throws a `StandardLetterError`:
+A letter that would print wrong throws a `LetterError` from `@standardletter/react`, and nothing is sent. When the API does not accept the letter, it throws a `StandardLetterError`:
 
 ```ts
-import { StandardLetterError } from "standardletter";
+import { StandardLetterError } from "@standardletter/sdk";
 
 try {
   await standard.letters.send(options);

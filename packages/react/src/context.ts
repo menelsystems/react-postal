@@ -19,7 +19,7 @@ export const useLetter = (component: string): LetterContextValue => {
 
   if (letter === undefined) {
     throw new Error(
-      `<${component}> only works inside render() from react-postal. If it is, check that only one copy of react-postal is installed.`,
+      `<${component}> only works inside render() from @standardletter/react. If it is, check that only one copy of @standardletter/react is installed.`,
     );
   }
 

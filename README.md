@@ -2,10 +2,10 @@
 
 JavaScript packages for sending paper letters, by Standard Letter Company.
 
-| Package                                     | What it does                                                      |
-| ------------------------------------------- | ----------------------------------------------------------------- |
-| [`react-postal`](packages/react-postal)     | Write paper letters in React and render them to print-ready PDFs. |
-| [`standardletter`](packages/standardletter) | Send those letters with the Standard Letter Company API.          |
+| Package                                   | What it does                                                      |
+| ----------------------------------------- | ----------------------------------------------------------------- |
+| [`@standardletter/react`](packages/react) | Write paper letters in React and render them to print-ready PDFs. |
+| [`@standardletter/sdk`](packages/sdk)     | Send those letters with the Standard Letter Company API.          |
 
 ## Development
 
