@@ -17,6 +17,13 @@ pnpm check
 
 `pnpm check` builds, lints and tests every package.
 
-To release, change the `version` in a package's `package.json` and merge it. Then run the [Publish workflow](https://github.com/menelsystems/standardletter-sdks/actions/workflows/publish.yml), which publishes every version that is not on npm yet.
+Both packages always have the same version. To release, change `version` in both `package.json` files and merge it. Then push a tag with that version from `main`:
+
+```sh
+git tag v0.1.1
+git push origin v0.1.1
+```
+
+The tag starts the [Publish workflow](https://github.com/menelsystems/standardletter-sdks/actions/workflows/publish.yml). It stops if the tag and both versions don't match. Otherwise it publishes both packages to npm with a signed record of the commit they were built from.
 
 MIT licensed.

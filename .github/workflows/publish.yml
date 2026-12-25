@@ -1,7 +1,8 @@
 name: Publish
 
 on:
-  workflow_dispatch:
+  push:
+    tags: ["v*"]
 
 permissions: {}
 
@@ -11,7 +12,6 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -20,8 +20,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check that the tag and both packages have the same version
+        run: |
+          for file in packages/*/package.json; do
+            version=$(jq -r .version "$file")
+            if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+              echo "::error file=$file::The tag is $GITHUB_REF_NAME, but this version is $version."
+              exit 1
+            fi
+          done
       - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28
         with:
           cache: false
       - run: pnpm install --frozen-lockfile
-      - run: pnpm release
+      - run: pnpm check
+      - run: pnpm --recursive publish --provenance
