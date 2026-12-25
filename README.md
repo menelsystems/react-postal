@@ -17,4 +17,6 @@ pnpm check
 
 `pnpm check` builds, lints and tests every package.
 
+To release, change the `version` in a package's `package.json` and merge it. Then run the [Publish workflow](https://github.com/menelsystems/standardletter-sdks/actions/workflows/publish.yml), which publishes every version that is not on npm yet.
+
 MIT licensed.

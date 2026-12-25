@@ -2,7 +2,11 @@
 
 Send paper letters from Node.js with the Standard Letter Company API.
 
-> This is an early version. It is not on npm yet.
+> This is an early version, so a minor release can change the API. You need an API key, and signups are not open yet. [Join the list](https://standardlettercompany.com) to hear when they are.
+
+```sh
+npm install standardletter react-postal react
+```
 
 ```tsx
 import { Letter, Letterhead } from "react-postal";
@@ -36,7 +40,7 @@ const letter = await standard.letters.send({
 console.log(letter.id, letter.status);
 ```
 
-Letters are written with [`react-postal`](../react-postal), so install it and `react` too. `standardletter` renders the letter on your machine and sends the PDF.
+Letters are written with [`react-postal`](https://www.npmjs.com/package/react-postal). `standardletter` renders the letter on your machine and sends the PDF.
 
 A test key goes through every step except printing, mailing and billing.
 
