@@ -2,8 +2,8 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { text } from "node:stream/consumers";
-import { Letter, Letterhead, render } from "react-postal";
-import { StandardLetter } from "standardletter";
+import { Letter, Letterhead, render } from "@standardletter/react";
+import { StandardLetter } from "@standardletter/sdk";
 import { afterEach, expect, it } from "vite-plus/test";
 
 const from = {

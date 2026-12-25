@@ -1,5 +1,5 @@
 {
-  "name": "react-postal",
+  "name": "@standardletter/react",
   "version": "0.1.0",
   "description": "Write paper letters in React and render them to print-ready PDFs.",
   "keywords": [
@@ -14,7 +14,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/menelsystems/standardletter-sdks.git",
-    "directory": "packages/react-postal"
+    "directory": "packages/react"
   },
   "bin": {
     "postal": "./dist/cli.js"
@@ -31,6 +31,9 @@
     },
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "vp pack",
     "check": "vp pack && vp check && vp test run",
@@ -45,11 +48,11 @@
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",
+    "@standardletter/react": "link:.",
     "@types/node": "26.6.5",
     "@types/react": "19.3.4",
     "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
-    "react-postal": "link:.",
     "typescript": "7.0.2",
     "vite-plus": "1.3.0"
   },

@@ -8,7 +8,7 @@ import {
   PageBreak,
   PageNumber,
   render,
-} from "react-postal";
+} from "@standardletter/react";
 import type { ReactNode } from "react";
 import { hasInk, readPdf } from "./read-pdf.ts";
 

@@ -1,4 +1,4 @@
-import { KeepTogether, Letter, Letterhead, PageNumber } from "react-postal";
+import { KeepTogether, Letter, Letterhead, PageNumber } from "@standardletter/react";
 
 type PastDueNoticeProps = {
   readonly invoice: string;

@@ -1,15 +1,15 @@
-# react-postal
+# @standardletter/react
 
 Write paper letters in React and render them to print-ready PDFs. No browser needed.
 
 > This is an early version, so a minor release can change the API.
 
 ```sh
-npm install react-postal react
+npm install @standardletter/react react
 ```
 
 ```tsx
-import { Letter, Letterhead, render } from "react-postal";
+import { Letter, Letterhead, render } from "@standardletter/react";
 
 const PastDueNotice = ({ invoice }: { invoice: string }) => (
   <Letter>
@@ -37,7 +37,7 @@ const { pdf, pages } = await render(<PastDueNotice invoice="1042" />, {
 });
 ```
 
-Inside `<Letter>`, use plain HTML and Tailwind classes. `<Letter>` prints both addresses at the top of page one, where they show through a window envelope. `react-postal` does not print the stamp.
+Inside `<Letter>`, use plain HTML and Tailwind classes. `<Letter>` prints both addresses at the top of page one, where they show through a window envelope. `@standardletter/react` does not print the stamp.
 
 ## Envelopes
 
@@ -110,7 +110,7 @@ PastDueNotice.PreviewProps = { invoice: "1042" };
 
 ## Development
 
-From the repository root, run `mise install` and `pnpm install`. Then, in `packages/react-postal`:
+From the repository root, run `mise install` and `pnpm install`. Then, in `packages/react`:
 
 ```sh
 pnpm check

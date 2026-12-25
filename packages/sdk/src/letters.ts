@@ -18,7 +18,7 @@ export type SendLetterOptions = {
   readonly from: Address;
   /** The recipient's address. */
   readonly to: Address;
-  /** A `<Letter>` from `react-postal`. */
+  /** A `<Letter>` from `@standardletter/react`. */
   readonly react: ReactNode;
   /** Defaults to `first_class`. */
   readonly mail?: NonNullable<LetterRequest["mail"]>;
@@ -35,11 +35,14 @@ export type SendLetterOptions = {
 
 const loadRenderer = async () => {
   try {
-    return await import("react-postal");
+    return await import("@standardletter/react");
   } catch (cause) {
-    throw new Error("The letter was not sent. Install react-postal and react to send letters.", {
-      cause,
-    });
+    throw new Error(
+      "The letter was not sent. Install @standardletter/react and react to send letters.",
+      {
+        cause,
+      },
+    );
   }
 };
 
@@ -66,7 +69,7 @@ export class Letters {
    * status is `queued`.
    *
    * @returns The letter. Rejects with a `StandardLetterError` when the API does not accept it, or
-   * with a `LetterError` from `react-postal` when it would not print as written.
+   * with a `LetterError` from `@standardletter/react` when it would not print as written.
    */
   async send({
     react,

@@ -43,7 +43,7 @@ export const loadLetter = async (file: string, root: string): Promise<LetterModu
     plugins: [keepModuleUrls],
     logLevel: "silent",
   });
-  const directory = join(root, "node_modules", ".react-postal");
+  const directory = join(root, "node_modules", ".standardletter");
   const output = join(directory, `${randomUUID()}.mjs`);
 
   await mkdir(directory, { recursive: true });

@@ -2,7 +2,7 @@ export const shell = `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>react-postal</title>
+<title>@standardletter/react</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; height: 100vh; display: grid; grid-template: auto 1fr / 15rem 1fr; font: 14px/1.4 system-ui, sans-serif; color: #18181b; }
