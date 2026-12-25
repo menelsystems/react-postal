@@ -1,6 +1,6 @@
 {
   "name": "@standardletter/react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Write paper letters in React and render them to print-ready PDFs.",
   "keywords": [
     "letter",

@@ -6,7 +6,6 @@
   "scripts": {
     "build": "pnpm --recursive run build",
     "check": "pnpm --recursive run check",
-    "release": "pnpm check && pnpm --recursive publish",
     "test": "pnpm --recursive run test"
   },
   "devEngines": {
