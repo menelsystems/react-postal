@@ -107,8 +107,7 @@ export class Letters {
     if (status >= 400 && status < 500) {
       throw new StandardLetterError({
         code: "request_not_valid",
-        message:
-          "The letter was not sent because part of the request is not valid. Check that each `state` is two capital letters, each `zip` looks like 78701 or 78701-1234, and `idempotencyKey` has 1 to 255 characters.",
+        message: `The letter was not sent because the request was refused with status ${status} and no explanation. Check that \`baseUrl\` is right and that the letter is not too large.`,
         retryable: false,
         status,
         idempotencyKey,

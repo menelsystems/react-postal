@@ -8,8 +8,6 @@ export type ApiError = Schemas[keyof Schemas];
 /** What went wrong. Switch on it to handle a specific case. */
 export type ErrorCode =
   | ApiError["code"]
-  /** The API refused the request without a reason, usually because a field is badly formed. */
-  | "request_not_valid"
   /** The API did not answer, or its answer could not be read. */
   | "no_answer";
 
