@@ -2,7 +2,11 @@
 
 Write paper letters in React and render them to print-ready PDFs. No browser needed.
 
-> This is an early version. It is not on npm yet, and no letter made with it has been through a real printer.
+> This is an early version, so a minor release can change the API.
+
+```sh
+npm install react-postal react
+```
 
 ```tsx
 import { Letter, Letterhead, render } from "react-postal";

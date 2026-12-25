@@ -1,6 +1,6 @@
 {
   "name": "standardletter",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Send paper letters from Node.js with the Standard Letter Company API.",
   "keywords": [
     "api",
