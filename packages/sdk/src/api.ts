@@ -73,6 +73,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/letters/{id}/receipt": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a letter's signed return receipt */
+    get: operations["LetterPdfs.getReceipt"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/analytics/letters": {
     parameters: {
       query?: never;
@@ -245,15 +262,19 @@ export interface components {
       /** @enum {boolean} */
       retryable: false;
     };
-    LetterPdfDeletedEncoded: {
+    ReceiptNotAvailableEncoded: {
       /** @enum {string} */
-      _tag: "LetterPdfDeleted";
+      _tag: "ReceiptNotAvailable";
       /** @enum {string} */
-      code: "letter_pdf_deleted";
+      code: "receipt_not_available";
       message: string;
       details: {
         letterId: string;
-        pdfDeletedAt: string;
+        /**
+         * @description `not_ordered` if the letter was not sent as `certified`, `not_received` if we have not got a signature, and `deleted` once `pdfDeletedAt` is set.
+         * @enum {string}
+         */
+        reason: "not_ordered" | "not_received" | "deleted";
       };
       requestId: string;
       /** @enum {boolean} */
@@ -267,6 +288,20 @@ export interface components {
       message: string;
       details: {
         letterId: string;
+      };
+      requestId: string;
+      /** @enum {boolean} */
+      retryable: false;
+    };
+    LetterPdfDeletedEncoded: {
+      /** @enum {string} */
+      _tag: "LetterPdfDeleted";
+      /** @enum {string} */
+      code: "letter_pdf_deleted";
+      message: string;
+      details: {
+        letterId: string;
+        pdfDeletedAt: string;
       };
       requestId: string;
       /** @enum {boolean} */
@@ -452,6 +487,7 @@ export interface operations {
               coverSheet: boolean;
               pageCount: number;
               sheets: number;
+              /** @description The USPS tracking number of a Certified Mail letter. It is usually set within minutes of `submittedAt`, and before `letter.mailed` is sent. USPS shows nothing for it until it scans the letter. A test letter's number is all zeros. Always null for First-Class Mail. */
               trackingNumber: string | null;
               createdAt: string;
               /** @description When a queued letter is next scheduled to go to the printer. It can be cancelled while it is queued, but it may be sent sooner than this, so don't count on cancelling right up to this time. Null once it is past queued, or while no printer is set up for its mode. */
@@ -459,11 +495,13 @@ export interface operations {
               submittedAt: string | null;
               /** @description When we learned that USPS has the letter, which can be a few hours after it was mailed. A test letter gets this a few minutes after it is submitted, though nothing is mailed. */
               mailedAt: string | null;
+              /** @description When we got the signed return receipt of a letter sent as `certified`, which can be weeks after it was mailed. Read it from `/v1/letters/{id}/receipt`. Null until then, always null for other mail, and null if nobody signs. A test letter gets a sample receipt. */
+              receiptReceivedAt: string | null;
               cancelledAt: string | null;
               failedAt: string | null;
               /** @description Why a failed letter will not be mailed, written to show the sender. */
               failureReason: string | null;
-              /** @description When we deleted the letter's PDF, which we do 90 days after `mailedAt`, `cancelledAt`, or `failedAt`. If we never learn that a letter was mailed, we count from `submittedAt`. The rest of the letter stays. Null while we still have the PDF. */
+              /** @description When we deleted the letter's PDF and any signed receipt, which we do 90 days after `mailedAt`, `cancelledAt`, or `failedAt`. If we never learn that a letter was mailed, we count from `submittedAt`. The rest of the letter stays. Null while we still have them. */
               pdfDeletedAt: string | null;
             }[];
             nextCursor: string | null;
@@ -581,6 +619,7 @@ export interface operations {
             coverSheet: boolean;
             pageCount: number;
             sheets: number;
+            /** @description The USPS tracking number of a Certified Mail letter. It is usually set within minutes of `submittedAt`, and before `letter.mailed` is sent. USPS shows nothing for it until it scans the letter. A test letter's number is all zeros. Always null for First-Class Mail. */
             trackingNumber: string | null;
             createdAt: string;
             /** @description When a queued letter is next scheduled to go to the printer. It can be cancelled while it is queued, but it may be sent sooner than this, so don't count on cancelling right up to this time. Null once it is past queued, or while no printer is set up for its mode. */
@@ -588,11 +627,13 @@ export interface operations {
             submittedAt: string | null;
             /** @description When we learned that USPS has the letter, which can be a few hours after it was mailed. A test letter gets this a few minutes after it is submitted, though nothing is mailed. */
             mailedAt: string | null;
+            /** @description When we got the signed return receipt of a letter sent as `certified`, which can be weeks after it was mailed. Read it from `/v1/letters/{id}/receipt`. Null until then, always null for other mail, and null if nobody signs. A test letter gets a sample receipt. */
+            receiptReceivedAt: string | null;
             cancelledAt: string | null;
             failedAt: string | null;
             /** @description Why a failed letter will not be mailed, written to show the sender. */
             failureReason: string | null;
-            /** @description When we deleted the letter's PDF, which we do 90 days after `mailedAt`, `cancelledAt`, or `failedAt`. If we never learn that a letter was mailed, we count from `submittedAt`. The rest of the letter stays. Null while we still have the PDF. */
+            /** @description When we deleted the letter's PDF and any signed receipt, which we do 90 days after `mailedAt`, `cancelledAt`, or `failedAt`. If we never learn that a letter was mailed, we count from `submittedAt`. The rest of the letter stays. Null while we still have them. */
             pdfDeletedAt: string | null;
           };
         };
@@ -709,6 +750,7 @@ export interface operations {
             coverSheet: boolean;
             pageCount: number;
             sheets: number;
+            /** @description The USPS tracking number of a Certified Mail letter. It is usually set within minutes of `submittedAt`, and before `letter.mailed` is sent. USPS shows nothing for it until it scans the letter. A test letter's number is all zeros. Always null for First-Class Mail. */
             trackingNumber: string | null;
             createdAt: string;
             /** @description When a queued letter is next scheduled to go to the printer. It can be cancelled while it is queued, but it may be sent sooner than this, so don't count on cancelling right up to this time. Null once it is past queued, or while no printer is set up for its mode. */
@@ -716,11 +758,13 @@ export interface operations {
             submittedAt: string | null;
             /** @description When we learned that USPS has the letter, which can be a few hours after it was mailed. A test letter gets this a few minutes after it is submitted, though nothing is mailed. */
             mailedAt: string | null;
+            /** @description When we got the signed return receipt of a letter sent as `certified`, which can be weeks after it was mailed. Read it from `/v1/letters/{id}/receipt`. Null until then, always null for other mail, and null if nobody signs. A test letter gets a sample receipt. */
+            receiptReceivedAt: string | null;
             cancelledAt: string | null;
             failedAt: string | null;
             /** @description Why a failed letter will not be mailed, written to show the sender. */
             failureReason: string | null;
-            /** @description When we deleted the letter's PDF, which we do 90 days after `mailedAt`, `cancelledAt`, or `failedAt`. If we never learn that a letter was mailed, we count from `submittedAt`. The rest of the letter stays. Null while we still have the PDF. */
+            /** @description When we deleted the letter's PDF and any signed receipt, which we do 90 days after `mailedAt`, `cancelledAt`, or `failedAt`. If we never learn that a letter was mailed, we count from `submittedAt`. The rest of the letter stays. Null while we still have them. */
             pdfDeletedAt: string | null;
           };
         };
@@ -813,6 +857,7 @@ export interface operations {
             coverSheet: boolean;
             pageCount: number;
             sheets: number;
+            /** @description The USPS tracking number of a Certified Mail letter. It is usually set within minutes of `submittedAt`, and before `letter.mailed` is sent. USPS shows nothing for it until it scans the letter. A test letter's number is all zeros. Always null for First-Class Mail. */
             trackingNumber: string | null;
             createdAt: string;
             /** @description When a queued letter is next scheduled to go to the printer. It can be cancelled while it is queued, but it may be sent sooner than this, so don't count on cancelling right up to this time. Null once it is past queued, or while no printer is set up for its mode. */
@@ -820,11 +865,13 @@ export interface operations {
             submittedAt: string | null;
             /** @description When we learned that USPS has the letter, which can be a few hours after it was mailed. A test letter gets this a few minutes after it is submitted, though nothing is mailed. */
             mailedAt: string | null;
+            /** @description When we got the signed return receipt of a letter sent as `certified`, which can be weeks after it was mailed. Read it from `/v1/letters/{id}/receipt`. Null until then, always null for other mail, and null if nobody signs. A test letter gets a sample receipt. */
+            receiptReceivedAt: string | null;
             cancelledAt: string | null;
             failedAt: string | null;
             /** @description Why a failed letter will not be mailed, written to show the sender. */
             failureReason: string | null;
-            /** @description When we deleted the letter's PDF, which we do 90 days after `mailedAt`, `cancelledAt`, or `failedAt`. If we never learn that a letter was mailed, we count from `submittedAt`. The rest of the letter stays. Null while we still have the PDF. */
+            /** @description When we deleted the letter's PDF and any signed receipt, which we do 90 days after `mailedAt`, `cancelledAt`, or `failedAt`. If we never learn that a letter was mailed, we count from `submittedAt`. The rest of the letter stays. Null while we still have them. */
             pdfDeletedAt: string | null;
           };
         };
@@ -947,6 +994,68 @@ export interface operations {
       };
     };
   };
+  "LetterPdfs.getReceipt": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
+        };
+      };
+      /** @description RequestNotValid */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RequestNotValidEncoded"];
+        };
+      };
+      /** @description ApiKeyNotRecognized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApiKeyNotRecognizedEncoded"];
+        };
+      };
+      /** @description LetterNotFound | ReceiptNotAvailable */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            | components["schemas"]["LetterNotFoundEncoded"]
+            | components["schemas"]["ReceiptNotAvailableEncoded"];
+        };
+      };
+      /** @description LettersUnavailable | AccountsUnavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            | components["schemas"]["LettersUnavailableEncoded"]
+            | components["schemas"]["AccountsUnavailableEncoded"];
+        };
+      };
+    };
+  };
   "Analytics.letters": {
     parameters: {
       query: {
@@ -1037,6 +1146,7 @@ export interface operations {
               events: (
                 | "letter.submitted"
                 | "letter.mailed"
+                | "letter.receipt_ready"
                 | "letter.cancelled"
                 | "letter.failed"
               )[];
@@ -1088,7 +1198,13 @@ export interface operations {
         "application/json": {
           /** @description A public https URL. Its host is a domain name, not an IP address. */
           url: string;
-          events: ["letter.submitted" | "letter.mailed" | "letter.cancelled" | "letter.failed"];
+          events: [
+            | "letter.submitted"
+            | "letter.mailed"
+            | "letter.receipt_ready"
+            | "letter.cancelled"
+            | "letter.failed",
+          ];
         };
       };
     };
@@ -1104,7 +1220,13 @@ export interface operations {
             url: string;
             /** @enum {string} */
             mode: "live" | "test";
-            events: ("letter.submitted" | "letter.mailed" | "letter.cancelled" | "letter.failed")[];
+            events: (
+              | "letter.submitted"
+              | "letter.mailed"
+              | "letter.receipt_ready"
+              | "letter.cancelled"
+              | "letter.failed"
+            )[];
             createdAt: string;
             /** @description When we stopped posting to this URL, because it answered 410 or failed every retry. Null while it is in use. Delete it and add it again to restart. */
             disabledAt: string | null;
