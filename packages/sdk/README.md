@@ -2,7 +2,7 @@
 
 Send paper letters from Node.js with the Standard Letter Company API.
 
-> This is an early version, so a minor release can change the API. You need an API key, and signups are not open yet. [Join the list](https://standardlettercompany.com) to hear when they are.
+> This is an early version, so a minor release can change the API. To send letters, [sign in with GitHub](https://standardlettercompany.com/dashboard/) and make an API key.
 
 ```sh
 npm install @standardletter/sdk @standardletter/react react
@@ -42,7 +42,7 @@ console.log(letter.id, letter.status);
 
 Letters are written with [`@standardletter/react`](https://www.npmjs.com/package/@standardletter/react). `@standardletter/sdk` renders the letter on your machine and sends the PDF.
 
-A test key goes through every step except printing, mailing and billing.
+A test key goes through every step except printing, mailing and billing. An organization can send 100 test letters in any 24 hours.
 
 ## `standard.letters.send(options)`
 
@@ -68,13 +68,19 @@ import { StandardLetterError } from "@standardletter/sdk";
 try {
   await standard.letters.send(options);
 } catch (error) {
-  if (error instanceof StandardLetterError && error.retryable) {
+  if (
+    error instanceof StandardLetterError &&
+    error.retryable &&
+    error.code !== "test_letter_limit_reached"
+  ) {
     await standard.letters.send({ ...options, idempotencyKey: error.idempotencyKey });
   }
 }
 ```
 
 If the connection drops, you can't tell whether the letter was sent. Sending it again with `error.idempotencyKey` is safe, because one key never mails two letters. Nothing is retried for you.
+
+`test_letter_limit_reached` is retryable, but only later. Its `details.availableAt` says when you can send the next test letter, so wait until then.
 
 | Field            | What it holds                                                    |
 | ---------------- | ---------------------------------------------------------------- |

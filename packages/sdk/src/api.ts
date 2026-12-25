@@ -297,6 +297,21 @@ export interface components {
       /** @enum {boolean} */
       retryable: false;
     };
+    TestLetterLimitReachedEncoded: {
+      /** @enum {string} */
+      _tag: "TestLetterLimitReached";
+      /** @enum {string} */
+      code: "test_letter_limit_reached";
+      message: string;
+      details: {
+        organizationId: string;
+        limit: number;
+        availableAt: string;
+      };
+      requestId: string;
+      /** @enum {boolean} */
+      retryable: true;
+    };
     IdempotencyKeyReusedEncoded: {
       /** @enum {string} */
       _tag: "IdempotencyKeyReused";
@@ -622,6 +637,15 @@ export interface operations {
           "application/json":
             | components["schemas"]["LettersPausedEncoded"]
             | components["schemas"]["IdempotencyKeyReusedEncoded"];
+        };
+      };
+      /** @description TestLetterLimitReached */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestLetterLimitReachedEncoded"];
         };
       };
       /** @description LettersUnavailable | AccountsUnavailable */
