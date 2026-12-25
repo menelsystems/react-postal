@@ -58,6 +58,8 @@ A test key goes through every step except printing, mailing and billing. An orga
 
 It returns the letter as the API reports it, with its `id` and `status`.
 
+Certified Mail gets its USPS tracking number after it goes to the printer, so `trackingNumber` is `null` here. Read the letter again from `GET /api/v1/letters/{id}`, which has the number by the time the `letter.mailed` webhook arrives. When the recipient of a `certified` letter has signed, the `letter.receipt_ready` webhook arrives and `GET /api/v1/letters/{id}/receipt` returns the receipt as a PDF. We delete it about 90 days after the letter is mailed, so keep your own copy.
+
 ## Errors
 
 A letter that would print wrong throws a `LetterError` from `@standardletter/react`, and nothing is sent. When the API does not accept the letter, it throws a `StandardLetterError`:
